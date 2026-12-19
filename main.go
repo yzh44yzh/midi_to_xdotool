@@ -6,6 +6,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"os/signal"
 	"syscall"
 
@@ -19,6 +20,7 @@ func main() {
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
 
+	getMidiDevice()
 	device := "MPD218"
 
 	in, err := midi.FindInPort(device)
@@ -28,15 +30,14 @@ func main() {
 	}
 
 	stop, err := midi.ListenTo(in, func(msg midi.Message, timestampms int32) {
-		var bt []byte
+		// var bt []byte
 		var ch, key, vel uint8
 		switch {
-		case msg.GetSysEx(&bt):
-			fmt.Printf("got sysex: % X\n", bt)
+		// case msg.GetSysEx(&bt):
+		//	fmt.Printf("got sysex: % X\n", bt)
 		case msg.GetNoteStart(&ch, &key, &vel):
-			fmt.Printf("starting note %s on channel %v with velocity %v\n", midi.Note(key), ch, vel)
-		case msg.GetNoteEnd(&ch, &key):
-			fmt.Printf("ending note %s on channel %v\n", midi.Note(key), ch)
+			// fmt.Printf("starting note %s on channel %v with velocity %v\n", midi.Note(key), ch, vel)
+			noteToHotkey(midi.Note(key).String())
 		default:
 			// ignore
 		}
@@ -52,9 +53,33 @@ func main() {
 	stop()
 }
 
-func listMidiDevices() {
-	defer midi.CloseDriver()
+func noteToHotkey(note string) {
+	switch note {
+	case "C3":
+		hotkey("ctrl+alt+1")
+	case "Db3":
+		hotkey("ctrl+alt+2")
+	case "D3":
+		hotkey("ctrl+alt+3")
+	case "Eb3":
+		hotkey("ctrl+alt+4")
+	default:
+		fmt.Println("ignore note", note)
+		// ignore
+	}
+}
 
-	fmt.Println("out ports: \n" + midi.GetOutPorts().String())
+func hotkey(key string) {
+	fmt.Println("hotkey", key)
+	cmd := exec.Command("xdotool", "key", key)
+	out, err := cmd.Output()
+	if err != nil {
+		fmt.Println("error", err)
+	}
+	fmt.Println(string(out))
+}
+
+func getMidiDevice() {
+	// TODO choose device
 	fmt.Println("in ports: \n" + midi.GetInPorts().String())
 }
