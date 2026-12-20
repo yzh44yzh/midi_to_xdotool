@@ -1,0 +1,10 @@
+midi-device: MPD218
+midi-mappings:
+  - note: C3
+    key: ctrl+alt+1
+  - note: Db3
+    key: ctrl+alt+2
+  - note: D3
+    key: ctrl+alt+3
+  - note: Eb3
+    key: ctrl+alt+4

@@ -13,22 +13,46 @@ import (
 	"strings"
 	"syscall"
 
+	"gopkg.in/yaml.v3"
+
 	"gitlab.com/gomidi/midi/v2"
 	"gitlab.com/gomidi/midi/v2/drivers"
 	_ "gitlab.com/gomidi/midi/v2/drivers/rtmididrv" // регистрирует драйвер через init
 )
 
-func main() {
-	defer midi.CloseDriver()
+type Config struct {
+	MidiDevice   string    `yaml:"midi-device"`
+	MidiMappings []Mapping `yaml:"midi-mappings"`
+}
 
-	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
+type Mapping struct {
+	Note string `yaml:"note"`
+	Key  string `yaml:"key"`
+}
+
+func main() {
+	data, err1 := os.ReadFile("config.yaml")
+	if err1 != nil {
+		panic(fmt.Sprintf("не удалось прочитать конфиг: %v", err1))
+	}
+
+	var config Config
+	err2 := yaml.Unmarshal(data, &config) 
+	if err2 != nil {
+		panic(fmt.Sprintf("ошибка парсинга YAML: %v", err2))
+	}
+	fmt.Println(config)
+
+	defer midi.CloseDriver()
 
 	in := getMidiDevice()
 	if in == nil {
 		fmt.Println("invalid device")
 		return
 	}
+
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
 
 	stop, err := midi.ListenTo(in, func(msg midi.Message, timestampms int32) {
 		// var bt []byte
@@ -38,7 +62,7 @@ func main() {
 		//	fmt.Printf("got sysex: % X\n", bt)
 		case msg.GetNoteStart(&ch, &key, &vel):
 			// fmt.Printf("starting note %s on channel %v with velocity %v\n", midi.Note(key), ch, vel)
-			noteToHotkey(midi.Note(key).String())
+			noteToHotkey(midi.Note(key).String(), config.MidiMappings)
 		default:
 			// ignore
 		}
@@ -54,30 +78,21 @@ func main() {
 	stop()
 }
 
-func noteToHotkey(note string) {
-	switch note {
-	case "C3":
-		hotkey("ctrl+alt+1")
-	case "Db3":
-		hotkey("ctrl+alt+2")
-	case "D3":
-		hotkey("ctrl+alt+3")
-	case "Eb3":
-		hotkey("ctrl+alt+4")
-	default:
-		fmt.Println("ignore note", note)
-		// ignore
+func noteToHotkey(inputNote string, mappings []Mapping) {
+	for _, mapping := range mappings {
+		if inputNote == mapping.Note {
+			fmt.Println(inputNote, mapping.Key)
+			hotkey(mapping.Key)
+		}
 	}
 }
 
 func hotkey(key string) {
-	fmt.Println("hotkey", key)
 	cmd := exec.Command("xdotool", "key", key)
-	out, err := cmd.Output()
+	_, err := cmd.Output()
 	if err != nil {
 		fmt.Println("error", err)
 	}
-	fmt.Println(string(out))
 }
 
 func getMidiDevice() drivers.In {
