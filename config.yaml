@@ -1,10 +1,62 @@
 midi-device: MPD218
 midi-mappings:
+  - note: C4
+    keys: 
+    - ctrl+shift+alt+1
+    - ctrl+alt+1
+  - note: Db4
+    keys: 
+    - ctrl+shift+alt+1
+    - ctrl+alt+2
+  - note: D4
+    keys: 
+    - ctrl+shift+alt+1
+    - ctrl+alt+3
+  - note: Eb4
+    keys: 
+    - ctrl+shift+alt+1
+    - ctrl+alt+4
+  - note: Ab3
+    keys: 
+    - ctrl+shift+alt+2
+    - ctrl+alt+1
+  - note: A3
+    keys: 
+    - ctrl+shift+alt+2
+    - ctrl+alt+2
+  - note: Bb3
+    keys: 
+    - ctrl+shift+alt+2
+    - ctrl+alt+3
+  - note: B3
+    keys: 
+    - ctrl+shift+alt+2
+    - ctrl+alt+4
+  - note: E3
+    keys: 
+    - ctrl+shift+alt+3
+    - ctrl+alt+1
+  - note: F3
+    keys: 
+    - ctrl+shift+alt+3
+    - ctrl+alt+2
+  - note: Gb3
+    keys: 
+    - ctrl+shift+alt+3
+    - ctrl+alt+3
+  - note: G3
+    keys: 
+    - ctrl+shift+alt+3
+    - ctrl+alt+4
   - note: C3
-    key: ctrl+alt+1
+    keys:
+    - super+e
   - note: Db3
-    key: ctrl+alt+2
+    keys:
+    - super+w
   - note: D3
-    key: ctrl+alt+3
+    keys:
+    - super+g
   - note: Eb3
-    key: ctrl+alt+4
+    keys:
+    - super+l

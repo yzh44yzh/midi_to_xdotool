@@ -27,7 +27,7 @@ type Config struct {
 
 type Mapping struct {
 	Note string `yaml:"note"`
-	Key  string `yaml:"key"`
+	Keys []string `yaml:"keys"`
 }
 
 func main() {
@@ -82,8 +82,10 @@ func main() {
 func noteToHotkey(inputNote string, mappings []Mapping) {
 	for _, mapping := range mappings {
 		if inputNote == mapping.Note {
-			fmt.Println(inputNote, mapping.Key)
-			hotkey(mapping.Key)
+			fmt.Println(inputNote, mapping.Keys)
+			for _, key := range mapping.Keys {
+				hotkey(key)
+			}
 			return
 		}
 	}
