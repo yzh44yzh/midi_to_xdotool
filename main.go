@@ -5,6 +5,7 @@ package main
 
 import (
 	"bufio"
+	"flag"
 	"fmt"
 	"os"
 	"os/exec"
@@ -31,7 +32,10 @@ type Mapping struct {
 }
 
 func main() {
-	data, err1 := os.ReadFile("config.yaml")
+	configPath := flag.String("c", "config.yaml", "path to config file")
+	flag.Parse()
+
+	data, err1 := os.ReadFile(*configPath)
 	if err1 != nil {
 		panic(fmt.Sprintf("Can't read config: %v", err1))
 	}
