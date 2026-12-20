@@ -4,13 +4,17 @@ package main
 // https://gitlab.com/gomidi/midi/-/tree/master/v2/examples?ref_type=heads
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"os/exec"
 	"os/signal"
+	"strconv"
+	"strings"
 	"syscall"
 
 	"gitlab.com/gomidi/midi/v2"
+	"gitlab.com/gomidi/midi/v2/drivers"
 	_ "gitlab.com/gomidi/midi/v2/drivers/rtmididrv" // регистрирует драйвер через init
 )
 
@@ -20,12 +24,9 @@ func main() {
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
 
-	getMidiDevice()
-	device := "MPD218"
-
-	in, err := midi.FindInPort(device)
-	if err != nil {
-		fmt.Println("can't find", device)
+	in := getMidiDevice()
+	if in == nil {
+		fmt.Println("invalid device")
 		return
 	}
 
@@ -79,7 +80,24 @@ func hotkey(key string) {
 	fmt.Println(string(out))
 }
 
-func getMidiDevice() {
-	// TODO choose device
-	fmt.Println("in ports: \n" + midi.GetInPorts().String())
+func getMidiDevice() drivers.In {
+	ports := midi.GetInPorts()
+	fmt.Println("Choose MIDI device: \n" + ports.String())
+	fmt.Print("> ")
+
+	reader := bufio.NewReaderSize(os.Stdin, 1<<10)
+	line, _ := reader.ReadString('\n')
+	line = strings.TrimSpace(line)
+	index, err := strconv.Atoi(line)
+	if err != nil {
+		fmt.Println("invalid input", line, err)
+		return nil
+	}
+
+	if index < 0 || index >= len(ports) {
+		fmt.Println("invalid input", index)
+		return nil
+	}
+
+	return ports[index]
 }
