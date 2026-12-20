@@ -33,22 +33,23 @@ type Mapping struct {
 func main() {
 	data, err1 := os.ReadFile("config.yaml")
 	if err1 != nil {
-		panic(fmt.Sprintf("не удалось прочитать конфиг: %v", err1))
+		panic(fmt.Sprintf("Can't read config: %v", err1))
 	}
 
 	var config Config
-	err2 := yaml.Unmarshal(data, &config) 
+	err2 := yaml.Unmarshal(data, &config)
 	if err2 != nil {
-		panic(fmt.Sprintf("ошибка парсинга YAML: %v", err2))
+		panic(fmt.Sprintf("Can't parse config: %v", err2))
 	}
-	fmt.Println(config)
 
 	defer midi.CloseDriver()
 
-	in := getMidiDevice()
-	if in == nil {
-		fmt.Println("invalid device")
-		return
+	in, err3 := midi.FindInPort(config.MidiDevice)
+	if err3 != nil {
+		in := getMidiDevice()
+		if in == nil {
+			panic("invalid device")
+		}
 	}
 
 	sigChan := make(chan os.Signal, 1)
@@ -83,8 +84,10 @@ func noteToHotkey(inputNote string, mappings []Mapping) {
 		if inputNote == mapping.Note {
 			fmt.Println(inputNote, mapping.Key)
 			hotkey(mapping.Key)
+			return
 		}
 	}
+	fmt.Println(inputNote, "no key")
 }
 
 func hotkey(key string) {
